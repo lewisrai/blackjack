@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 
-use rand::{rngs::ThreadRng, seq::SliceRandom, thread_rng};
+use rand::{rng, rngs::ThreadRng, seq::SliceRandom};
 
 use crate::card::{Card, DECK_SIZE};
 
@@ -47,7 +47,7 @@ impl Game {
     pub fn new() -> Self {
         Self {
             state: State::Result(Winner::None),
-            rng: thread_rng(),
+            rng: rng(),
             deck: Vec::new(),
             my_hand: Vec::new(),
             dealer_hand: Vec::new(),
