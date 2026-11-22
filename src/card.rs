@@ -68,45 +68,23 @@ impl Card {
         }
     }
 
-    pub fn as_compact_string(&self) -> String {
-        if self.hidden {
-            return "?".to_string();
-        }
-
-        let suit_text = match self.suit {
-            Suit::Club => ("♣", "Clubs"),
-            Suit::Diamond => ("♦", "Diamonds"),
-            Suit::Heart => ("♥", "Hearts"),
-            Suit::Spade => ("♠", "Spades"),
-        };
-
-        match self.rank {
-            Rank::Ace => format!("Ace of {}", suit_text.0),
-            Rank::Two => format!("Two of {}", suit_text.0),
-            Rank::Three => format!("Three of {}", suit_text.0),
-            Rank::Four => format!("Four of {}", suit_text.0),
-            Rank::Five => format!("Five of {}", suit_text.0),
-            Rank::Six => format!("Six of {}", suit_text.0),
-            Rank::Seven => format!("Seven of {}", suit_text.0),
-            Rank::Eight => format!("Eight of {}", suit_text.0),
-            Rank::Nine => format!("Nine of {}", suit_text.0),
-            Rank::Ten => format!("Ten of {}", suit_text.0),
-            Rank::Jack => format!("Jack of {}", suit_text.0),
-            Rank::Queen => format!("Queen of {}", suit_text.0),
-            Rank::King => format!("King of {}", suit_text.0),
-        }
-    }
-
-    pub fn as_art_string_lines(&self) -> Vec<String> {
-        let mut text = vec!["┌───────┐".to_string()];
+    pub fn as_art_string_lines(&self) -> [String; 7] {
+        let mut text: [String; 7] = [
+            "┌───────┐".to_string(),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+            "└───────┘".to_string(),
+        ];
 
         if self.hidden {
-            text.push("│       │".to_string());
-            text.push("│       │".to_string());
-            text.push("│   ?   │".to_string());
-            text.push("│       │".to_string());
-            text.push("│       │".to_string());
-            text.push("└───────┘".to_string());
+            text[1] = "│       │".to_string();
+            text[2] = "│       │".to_string();
+            text[3] = "│   ?   │".to_string();
+            text[4] = "│       │".to_string();
+            text[5] = "│       │".to_string();
 
             return text;
         }
@@ -120,99 +98,97 @@ impl Card {
 
         match self.rank {
             Rank::Ace => {
-                text.push("│A      │".to_string());
-                text.push("│       │".to_string());
-                text.push(format!("│   {}   │", suit_icon));
-                text.push("│       │".to_string());
-                text.push("│      A│".to_string());
+                text[1] = "│A      │".to_string();
+                text[2] = "│       │".to_string();
+                text[3] = format!("│   {}   │", suit_icon);
+                text[4] = "│       │".to_string();
+                text[5] = "│      A│".to_string();
             }
             Rank::Two => {
-                text.push("│2      │".to_string());
-                text.push(format!("│   {}   │", suit_icon));
-                text.push("│       │".to_string());
-                text.push(format!("│   {}   │", suit_icon));
-                text.push("│      2│".to_string());
+                text[1] = "│2      │".to_string();
+                text[2] = format!("│   {}   │", suit_icon);
+                text[3] = "│       │".to_string();
+                text[4] = format!("│   {}   │", suit_icon);
+                text[5] = "│      2│".to_string();
             }
             Rank::Three => {
-                text.push("│3      │".to_string());
-                text.push(format!("│   {}   │", suit_icon));
-                text.push(format!("│   {}   │", suit_icon));
-                text.push(format!("│   {}   │", suit_icon));
-                text.push("│      3│".to_string());
+                text[1] = "│3      │".to_string();
+                text[2] = format!("│   {}   │", suit_icon);
+                text[3] = format!("│   {}   │", suit_icon);
+                text[4] = format!("│   {}   │", suit_icon);
+                text[5] = "│      3│".to_string();
             }
             Rank::Four => {
-                text.push("│4      │".to_string());
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push("│       │".to_string());
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push("│      4│".to_string());
+                text[1] = "│4      │".to_string();
+                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[3] = "│       │".to_string();
+                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[5] = "│      4│".to_string();
             }
             Rank::Five => {
-                text.push("│5      │".to_string());
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│   {}   │", suit_icon));
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push("│      5│".to_string());
+                text[1] = "│5      │".to_string();
+                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[3] = format!("│   {}   │", suit_icon);
+                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[5] = "│      5│".to_string();
             }
             Rank::Six => {
-                text.push("│6      │".to_string());
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push("│      6│".to_string());
+                text[1] = "│6      │".to_string();
+                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[3] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[5] = "│      6│".to_string();
             }
             Rank::Seven => {
-                text.push(format!("│7 {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│   {}   │", suit_icon));
-                text.push("│       │".to_string());
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {} 7│", suit_icon, suit_icon));
+                text[1] = format!("│7 {} {}  │", suit_icon, suit_icon);
+                text[2] = format!("│   {}   │", suit_icon);
+                text[3] = "│       │".to_string();
+                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[5] = format!("│  {} {} 7│", suit_icon, suit_icon);
             }
             Rank::Eight => {
-                text.push(format!("│8 {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push("│       │".to_string());
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {} 8│", suit_icon, suit_icon));
+                text[1] = format!("│8 {} {}  │", suit_icon, suit_icon);
+                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[3] = "│       │".to_string();
+                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[5] = format!("│  {} {} 8│", suit_icon, suit_icon);
             }
             Rank::Nine => {
-                text.push(format!("│9 {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│   {}   │", suit_icon));
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {} 9│", suit_icon, suit_icon));
+                text[1] = format!("│9 {} {}  │", suit_icon, suit_icon);
+                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[3] = format!("│   {}   │", suit_icon);
+                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[5] = format!("│  {} {} 9│", suit_icon, suit_icon);
             }
             Rank::Ten => {
-                text.push(format!("│1 {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│0 {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {}  │", suit_icon, suit_icon));
-                text.push(format!("│  {} {} 1│", suit_icon, suit_icon));
-                text.push(format!("│  {} {} 0│", suit_icon, suit_icon));
+                text[1] = format!("│1 {} {}  │", suit_icon, suit_icon);
+                text[2] = format!("│0 {} {}  │", suit_icon, suit_icon);
+                text[3] = format!("│  {} {}  │", suit_icon, suit_icon);
+                text[4] = format!("│  {} {} 1│", suit_icon, suit_icon);
+                text[5] = format!("│  {} {} 0│", suit_icon, suit_icon);
             }
             Rank::Jack => {
-                text.push("│J      │".to_string());
-                text.push(format!("│ {}     │", suit_icon));
-                text.push("│       │".to_string());
-                text.push(format!("│     {} │", suit_icon));
-                text.push("│      J│".to_string());
+                text[1] = "│J      │".to_string();
+                text[2] = format!("│ {}     │", suit_icon);
+                text[3] = "│       │".to_string();
+                text[4] = format!("│     {} │", suit_icon);
+                text[5] = "│      J│".to_string();
             }
             Rank::Queen => {
-                text.push("│Q      │".to_string());
-                text.push(format!("│ {}     │", suit_icon));
-                text.push("│       │".to_string());
-                text.push(format!("│     {} │", suit_icon));
-                text.push("│      Q│".to_string());
+                text[1] = "│Q      │".to_string();
+                text[2] = format!("│ {}     │", suit_icon);
+                text[3] = "│       │".to_string();
+                text[4] = format!("│     {} │", suit_icon);
+                text[5] = "│      Q│".to_string();
             }
             Rank::King => {
-                text.push("│K      │".to_string());
-                text.push(format!("│ {}     │", suit_icon));
-                text.push("│       │".to_string());
-                text.push(format!("│     {} │", suit_icon));
-                text.push("│      K│".to_string());
+                text[1] = "│K      │".to_string();
+                text[2] = format!("│ {}     │", suit_icon);
+                text[3] = "│       │".to_string();
+                text[4] = format!("│     {} │", suit_icon);
+                text[5] = "│      K│".to_string();
             }
         }
-
-        text.push("└───────┘".to_string());
 
         text
     }
