@@ -4,7 +4,7 @@ use rand::{rng, rngs::ThreadRng, seq::SliceRandom};
 
 use crate::card::{Card, DECK_SIZE};
 
-const NUMBER_OF_DECKS: usize = 2;
+const NUMBER_OF_DECKS: usize = 6;
 pub const PLAYING_DECK_SIZE: usize = DECK_SIZE * NUMBER_OF_DECKS;
 const MIN_BET: f32 = 50.0;
 const MAX_BET: f32 = 500.0;
@@ -15,7 +15,7 @@ pub enum Input {
     None,
     Hit,
     Stay,
-    New,
+    Play,
     IncreaseBet,
     DecreaseBet,
 }
@@ -64,7 +64,7 @@ impl Game {
                 _ => (),
             },
             State::Result(_) => match input {
-                Input::New => self.new_deck(),
+                Input::Play => self.play(),
                 Input::IncreaseBet => {
                     self.bet += BET_INCREMENT;
                     self.bet = self.bet.clamp(MIN_BET, MAX_BET);
@@ -78,7 +78,31 @@ impl Game {
         }
     }
 
-    fn new_deck(&mut self) {
+    pub fn bet(&self) -> f32 {
+        self.bet
+    }
+
+    pub fn dealer_hand(&self) -> &Vec<Card> {
+        &self.dealer_hand
+    }
+
+    pub fn deck_length(&self) -> usize {
+        self.deck.len()
+    }
+
+    pub fn my_hand(&self) -> &Vec<Card> {
+        &self.my_hand
+    }
+
+    pub fn profit(&self) -> f32 {
+        self.profit
+    }
+
+    pub fn state(&self) -> State {
+        self.state
+    }
+
+    fn play(&mut self) {
         self.state = State::MyTurn;
 
         if self.deck.len() < DECK_SIZE / 2 {
@@ -107,17 +131,15 @@ impl Game {
     fn hit(&mut self) {
         self.my_hand.push(self.deck.pop().unwrap());
 
-        if Self::hand_value(&self.my_hand) > 20 || self.my_hand.len() == 5 {
+        if Self::hand_value(&self.my_hand) > 20 {
             self.calculate_result();
         }
     }
 
     fn calculate_result(&mut self) {
-        self.state = State::Result(Winner::None);
-
         self.dealer_hand[0].show();
 
-        while Self::hand_value(&self.dealer_hand) < 17 && self.dealer_hand.len() < 5 {
+        while Self::hand_value(&self.dealer_hand) < 17 {
             self.dealer_hand.push(self.deck.pop().unwrap());
         }
 
@@ -132,30 +154,16 @@ impl Game {
             dealer_hand_value = -1;
         }
 
-        let my_hand_length = self.my_hand.len();
-        let dealer_hand_length = self.dealer_hand.len();
-
-        if my_hand_length == 5 && my_hand_value != -1 {
-            if dealer_hand_length == 5 && dealer_hand_value != -1 {
+        match my_hand_value.cmp(&dealer_hand_value) {
+            Ordering::Equal => {
+                self.state = State::Result(Winner::None);
                 self.profit += self.bet;
-            } else {
+            }
+            Ordering::Greater => {
                 self.state = State::Result(Winner::Me);
                 self.profit += self.bet * 1.5;
             }
-        } else if dealer_hand_length == 5 && dealer_hand_value != -1 {
-            self.state = State::Result(Winner::Dealer);
-        } else {
-            match my_hand_value.cmp(&dealer_hand_value) {
-                Ordering::Equal => {
-                    self.state = State::Result(Winner::None);
-                    self.profit += self.bet;
-                }
-                Ordering::Greater => {
-                    self.state = State::Result(Winner::Me);
-                    self.profit += self.bet * 1.5;
-                }
-                Ordering::Less => self.state = State::Result(Winner::Dealer),
-            }
+            Ordering::Less => self.state = State::Result(Winner::Dealer),
         }
     }
 
@@ -177,29 +185,5 @@ impl Game {
         }
 
         value
-    }
-
-    pub fn my_hand(&self) -> &Vec<Card> {
-        &self.my_hand
-    }
-
-    pub fn dealer_hand(&self) -> &Vec<Card> {
-        &self.dealer_hand
-    }
-
-    pub fn bet(&self) -> f32 {
-        self.bet
-    }
-
-    pub fn deck_length(&self) -> usize {
-        self.deck.len()
-    }
-
-    pub fn profit(&self) -> f32 {
-        self.profit
-    }
-
-    pub fn state(&self) -> State {
-        self.state
     }
 }
