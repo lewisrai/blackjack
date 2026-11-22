@@ -7,10 +7,12 @@ mod tui;
 use tui::TUI;
 
 fn main() -> std::io::Result<()> {
-    let mut tui = TUI::new();
     let mut game = Game::new();
+    let mut tui = TUI::new();
 
     loop {
+        tui.draw(&game)?;
+
         let mut input = Input::None;
 
         if let Event::Key(key) = event::read()? {
@@ -28,7 +30,6 @@ fn main() -> std::io::Result<()> {
         }
 
         game.update(input);
-        tui.draw(&game)?;
     }
 
     ratatui::restore();
