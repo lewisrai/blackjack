@@ -1,5 +1,7 @@
 pub const DECK_SIZE: usize = 52;
 
+pub type CardAsString = [String; 7];
+
 #[derive(Clone, Debug)]
 pub enum Suit {
     Club,
@@ -68,14 +70,14 @@ impl Card {
         }
     }
 
-    pub fn as_art_string_lines(&self) -> [String; 7] {
-        let mut text: [String; 7] = [
+    pub fn to_string_array(&self) -> [String; 7] {
+        let mut text: CardAsString = [
             "┌───────┐".to_string(),
-            String::new(),
-            String::new(),
-            String::new(),
-            String::new(),
-            String::new(),
+            "".to_string(),
+            "".to_string(),
+            "".to_string(),
+            "".to_string(),
+            "".to_string(),
             "└───────┘".to_string(),
         ];
 
