@@ -6,7 +6,7 @@ use ratatui::{
 
 use super::{Card, DrawMode, Game, State, Winner};
 
-pub fn create_hand_widgets(game: &Game, draw_mode: DrawMode) -> (Paragraph, Paragraph) {
+pub fn create_hand_widgets(game: &Game, draw_mode: DrawMode) -> (Paragraph<'_>, Paragraph<'_>) {
     let paragraph_me = Paragraph::new(hand_as_string(game.my_hand(), draw_mode))
         .alignment(Alignment::Center)
         .block(
