@@ -1,6 +1,8 @@
+use std::fmt::Write;
+
 pub const DECK_SIZE: usize = 52;
 
-pub type CardAsString = [String; 7];
+pub type CardArt = [String; 7];
 
 #[derive(Clone, Debug)]
 pub enum Suit {
@@ -70,23 +72,23 @@ impl Card {
         }
     }
 
-    pub fn to_string_array(&self) -> [String; 7] {
-        let mut text: CardAsString = [
-            "┌───────┐".to_string(),
-            "".to_string(),
-            "".to_string(),
-            "".to_string(),
-            "".to_string(),
-            "".to_string(),
-            "└───────┘".to_string(),
+    pub fn to_card_art(&self) -> CardArt {
+        let mut text: CardArt = [
+            String::from("┌───────┐"),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::from("└───────┘"),
         ];
 
         if self.hidden {
-            text[1] = "│       │".to_string();
-            text[2] = "│       │".to_string();
-            text[3] = "│   ?   │".to_string();
-            text[4] = "│       │".to_string();
-            text[5] = "│       │".to_string();
+            text[1].push_str("│       │");
+            text[2].push_str("│       │");
+            text[3].push_str("│   ?   │");
+            text[4].push_str("│       │");
+            text[5].push_str("│       │");
 
             return text;
         }
@@ -100,95 +102,95 @@ impl Card {
 
         match self.rank {
             Rank::Ace => {
-                text[1] = "│A      │".to_string();
-                text[2] = "│       │".to_string();
-                text[3] = format!("│   {}   │", suit_icon);
-                text[4] = "│       │".to_string();
-                text[5] = "│      A│".to_string();
+                text[1].push_str("│A      │");
+                text[2].push_str("│       │");
+                let _ = write!(&mut text[3], "│   {}   │", suit_icon);
+                text[4].push_str("│       │");
+                text[5].push_str("│      A│");
             }
             Rank::Two => {
-                text[1] = "│2      │".to_string();
-                text[2] = format!("│   {}   │", suit_icon);
-                text[3] = "│       │".to_string();
-                text[4] = format!("│   {}   │", suit_icon);
-                text[5] = "│      2│".to_string();
+                text[1].push_str("│2      │");
+                let _ = write!(&mut text[2], "│   {}   │", suit_icon);
+                text[3].push_str("│       │");
+                let _ = write!(&mut text[4], "│   {}   │", suit_icon);
+                text[5].push_str("│      2│");
             }
             Rank::Three => {
-                text[1] = "│3      │".to_string();
-                text[2] = format!("│   {}   │", suit_icon);
-                text[3] = format!("│   {}   │", suit_icon);
-                text[4] = format!("│   {}   │", suit_icon);
-                text[5] = "│      3│".to_string();
+                text[1].push_str("│3      │");
+                let _ = write!(&mut text[2], "│   {}   │", suit_icon);
+                let _ = write!(&mut text[3], "│   {}   │", suit_icon);
+                let _ = write!(&mut text[4], "│   {}   │", suit_icon);
+                text[5].push_str("│      3│");
             }
             Rank::Four => {
-                text[1] = "│4      │".to_string();
-                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[3] = "│       │".to_string();
-                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[5] = "│      4│".to_string();
+                text[1].push_str("│4      │");
+                let _ = write!(&mut text[2], "│  {} {}  │", suit_icon, suit_icon);
+                text[3].push_str("│       │");
+                let _ = write!(&mut text[4], "│  {} {}  │", suit_icon, suit_icon);
+                text[5].push_str("│      4│");
             }
             Rank::Five => {
-                text[1] = "│5      │".to_string();
-                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[3] = format!("│   {}   │", suit_icon);
-                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[5] = "│      5│".to_string();
+                text[1].push_str("│5      │");
+                let _ = write!(&mut text[2], "│  {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[3], "│   {}   │", suit_icon);
+                let _ = write!(&mut text[4], "│  {} {}  │", suit_icon, suit_icon);
+                text[5].push_str("│      5│");
             }
             Rank::Six => {
-                text[1] = "│6      │".to_string();
-                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[3] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[5] = "│      6│".to_string();
+                text[1].push_str("│6      │");
+                let _ = write!(&mut text[2], "│  {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[3], "│  {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[4], "│  {} {}  │", suit_icon, suit_icon);
+                text[5].push_str("│      6│");
             }
             Rank::Seven => {
-                text[1] = format!("│7 {} {}  │", suit_icon, suit_icon);
-                text[2] = format!("│   {}   │", suit_icon);
-                text[3] = "│       │".to_string();
-                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[5] = format!("│  {} {} 7│", suit_icon, suit_icon);
+                let _ = write!(&mut text[1], "│7 {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[2], "│   {}   │", suit_icon);
+                text[3].push_str("│       │");
+                let _ = write!(&mut text[4], "│  {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[5], "│  {} {} 7│", suit_icon, suit_icon);
             }
             Rank::Eight => {
-                text[1] = format!("│8 {} {}  │", suit_icon, suit_icon);
-                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[3] = "│       │".to_string();
-                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[5] = format!("│  {} {} 8│", suit_icon, suit_icon);
+                let _ = write!(&mut text[1], "│8 {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[2], "│  {} {}  │", suit_icon, suit_icon);
+                text[3].push_str("│       │");
+                let _ = write!(&mut text[4], "│  {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[5], "│  {} {} 8│", suit_icon, suit_icon);
             }
             Rank::Nine => {
-                text[1] = format!("│9 {} {}  │", suit_icon, suit_icon);
-                text[2] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[3] = format!("│   {}   │", suit_icon);
-                text[4] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[5] = format!("│  {} {} 9│", suit_icon, suit_icon);
+                let _ = write!(&mut text[1], "│9 {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[2], "│  {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[3], "│   {}   │", suit_icon);
+                let _ = write!(&mut text[4], "│  {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[5], "│  {} {} 9│", suit_icon, suit_icon);
             }
             Rank::Ten => {
-                text[1] = format!("│1 {} {}  │", suit_icon, suit_icon);
-                text[2] = format!("│0 {} {}  │", suit_icon, suit_icon);
-                text[3] = format!("│  {} {}  │", suit_icon, suit_icon);
-                text[4] = format!("│  {} {} 1│", suit_icon, suit_icon);
-                text[5] = format!("│  {} {} 0│", suit_icon, suit_icon);
+                let _ = write!(&mut text[1], "│1 {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[2], "│0 {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[3], "│  {} {}  │", suit_icon, suit_icon);
+                let _ = write!(&mut text[4], "│  {} {} 1│", suit_icon, suit_icon);
+                let _ = write!(&mut text[5], "│  {} {} 0│", suit_icon, suit_icon);
             }
             Rank::Jack => {
-                text[1] = "│J      │".to_string();
-                text[2] = format!("│ {}     │", suit_icon);
-                text[3] = "│       │".to_string();
-                text[4] = format!("│     {} │", suit_icon);
-                text[5] = "│      J│".to_string();
+                text[1].push_str("│J      │");
+                let _ = write!(&mut text[2], "│ {}     │", suit_icon);
+                text[3].push_str("│       │");
+                let _ = write!(&mut text[4], "│     {} │", suit_icon);
+                text[5].push_str("│      J│");
             }
             Rank::Queen => {
-                text[1] = "│Q      │".to_string();
-                text[2] = format!("│ {}     │", suit_icon);
-                text[3] = "│       │".to_string();
-                text[4] = format!("│     {} │", suit_icon);
-                text[5] = "│      Q│".to_string();
+                text[1].push_str("│Q      │");
+                let _ = write!(&mut text[2], "│ {}     │", suit_icon);
+                text[3].push_str("│       │");
+                let _ = write!(&mut text[4], "│     {} │", suit_icon);
+                text[5].push_str("│      Q│");
             }
             Rank::King => {
-                text[1] = "│K      │".to_string();
-                text[2] = format!("│ {}     │", suit_icon);
-                text[3] = "│       │".to_string();
-                text[4] = format!("│     {} │", suit_icon);
-                text[5] = "│      K│".to_string();
+                text[1].push_str("│K      │");
+                let _ = write!(&mut text[2], "│ {}     │", suit_icon);
+                text[3].push_str("│       │");
+                let _ = write!(&mut text[4], "│     {} │", suit_icon);
+                text[5].push_str("│      K│");
             }
         }
 
