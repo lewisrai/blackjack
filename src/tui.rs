@@ -1,4 +1,4 @@
-use std::{cmp::Ordering, io::Stdout};
+use std::{cmp::Ordering, fmt::Write, io::Stdout};
 
 use ratatui::{
     Terminal,
@@ -8,9 +8,10 @@ use ratatui::{
     widgets::{Block, Paragraph},
 };
 
-use crate::card::{Card, CardAsString};
+use crate::card::{Card, CardArt};
 use crate::game::{Game, PLAYING_DECK_SIZE, State, Winner};
 
+const RNG_CHIPS: u64 = 0x6ABE_09C1_3001_720E;
 const PROFIT_SCALE: f32 = 2000.0;
 
 pub struct TUI<'a> {
@@ -98,21 +99,46 @@ impl<'a> TUI<'a> {
     }
 
     fn create_chips_widget(profit: f32, layout_area: Rect) -> Paragraph<'a> {
-        let mut text = "\n\n".to_string();
+        let width = usize::from(layout_area.width - 6);
+        let height = usize::from(layout_area.height - 4);
+        let area = width * height;
 
-        let bar_height = layout_area.height - 4;
-        let bar = "█".repeat((layout_area.width - 4) as usize);
-        let cutoff = (bar_height as f32 - (bar_height as f32 * profit.abs() / PROFIT_SCALE)) as u16;
-
-        for height in 0..bar_height {
-            if height >= cutoff {
-                text += &bar;
-            }
-
-            text += "\n";
+        if area == 0 {
+            return Paragraph::default();
         }
 
-        text += &format!("\nprofit: {}", profit);
+        let filled = ((area as f32 * profit.abs() / PROFIT_SCALE) as usize).min(area);
+
+        let mut grid = vec![height; width];
+        let mut rng = RNG_CHIPS;
+
+        for _ in 0..filled {
+            let available: Vec<usize> = (0..width).filter(|&column| grid[column] > 0).collect();
+
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+
+            let choice = (rng as usize) % available.len();
+            let column = available[choice];
+            grid[column] -= 1;
+        }
+
+        let mut text = "\n\n".to_string();
+
+        for row in 0..height {
+            for column in 0..width {
+                if row < grid[column] {
+                    text.push(' ');
+                } else {
+                    text.push('');
+                }
+            }
+
+            text.push('\n');
+        }
+
+        let _ = write!(text, "\nprofit: {:<5}", profit);
 
         let paragraph = Paragraph::new(text).alignment(Alignment::Center);
 
@@ -124,29 +150,68 @@ impl<'a> TUI<'a> {
     }
 
     fn create_dealer_hand_widget(game: &Game) -> Paragraph<'a> {
-        let text = format!("\n\n{}", Self::hand_to_string(game.dealer_hand()));
+        let text = format!("\n\n{}", Self::hand_to_card_art(game.dealer_hand()));
 
         Paragraph::new(text).alignment(Alignment::Center)
     }
 
     fn create_deck_widget(cards_remaining: usize, layout_area: Rect) -> Paragraph<'a> {
-        let mut text = "\n\n".to_string();
+        let stack_size = usize::from(layout_area.width - 14);
+        let rows = usize::from((layout_area.height - 4) / 7);
+        let capacity = stack_size * rows;
 
-        let bar_height = layout_area.height - 4;
-        let bar = "█".repeat((layout_area.width - 4) as usize);
-        let cutoff = (bar_height as f32
-            - (bar_height as f32 * cards_remaining as f32 / PLAYING_DECK_SIZE as f32))
-            as u16;
-
-        for height in 0..bar_height {
-            if height >= cutoff {
-                text += &bar;
-            }
-
-            text += "\n";
+        if capacity == 0 {
+            return Paragraph::default();
         }
 
-        text += &format!("\ncards: {}", cards_remaining);
+        let visible_cards =
+            (capacity as f32 * cards_remaining as f32 / PLAYING_DECK_SIZE as f32) as usize;
+
+        let full_rows = visible_cards / stack_size;
+        let partial_row_size = visible_cards - (full_rows * stack_size);
+        let empty_rows = rows - full_rows - if partial_row_size != 0 { 1 } else { 0 };
+
+        let mut text = "\n".repeat(layout_area.height as usize - 2 - ((rows - empty_rows) * 7));
+
+        if partial_row_size != 0 {
+            let partial_row_covered = partial_row_size - 1;
+            let empty_space = stack_size - partial_row_size;
+
+            for (edge, middle) in [
+                ("┌───────┐", "┐"),
+                ("│       │", "│"),
+                ("│       │", "│"),
+                ("│   ?   │", "│"),
+                ("│       │", "│"),
+                ("│       │", "│"),
+                ("└───────┘", "┘"),
+            ] {
+                text.push_str(edge);
+                text.push_str(&middle.repeat(partial_row_covered));
+                text.push_str(&" ".repeat(empty_space));
+                text.push('\n');
+            }
+        }
+
+        let full_row_covered = stack_size - 1;
+
+        for _ in 0..full_rows {
+            for (edge, middle) in [
+                ("┌───────┐", "┐"),
+                ("│       │", "│"),
+                ("│       │", "│"),
+                ("│   ?   │", "│"),
+                ("│       │", "│"),
+                ("│       │", "│"),
+                ("└───────┘", "┘"),
+            ] {
+                text.push_str(edge);
+                text.push_str(&middle.repeat(full_row_covered));
+                text.push('\n');
+            }
+        }
+
+        let _ = write!(&mut text, "\ncards: {:<3}", cards_remaining);
 
         Paragraph::new(text).alignment(Alignment::Center)
     }
@@ -154,32 +219,32 @@ impl<'a> TUI<'a> {
     fn create_my_hand_widget(game: &Game) -> Paragraph<'a> {
         let text = format!(
             "\n\n{}\nbet: {:<3}",
-            Self::hand_to_string(game.my_hand()),
+            Self::hand_to_card_art(game.my_hand()),
             game.bet()
         );
 
         Paragraph::new(text).alignment(Alignment::Center)
     }
 
-    fn hand_to_string(hand: &Vec<Card>) -> String {
+    fn hand_to_card_art(hand: &Vec<Card>) -> String {
         if hand.is_empty() {
-            return "\n\n\n\n\n\n\n".to_string();
+            return String::from("\n\n\n\n\n\n\n");
         }
 
-        let mut text = "".to_string();
+        let mut text = String::new();
 
-        let mut cards_string_array: Vec<CardAsString> = Vec::new();
+        let mut cards_art: Vec<CardArt> = Vec::new();
 
         for card in hand {
-            cards_string_array.push(card.to_string_array());
+            cards_art.push(card.to_card_art());
         }
 
-        for i in 0..cards_string_array[0].len() {
-            for j in 0..cards_string_array.len() {
-                text += &cards_string_array[j][i];
+        for i in 0..cards_art[0].len() {
+            for j in 0..cards_art.len() {
+                text.push_str(&cards_art[j][i]);
             }
 
-            text += "\n";
+            text.push('\n');
         }
 
         text
