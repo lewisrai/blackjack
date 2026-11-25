@@ -6,6 +6,7 @@ use crate::card::{Card, DECK_SIZE};
 
 const NUMBER_OF_DECKS: usize = 6;
 pub const PLAYING_DECK_SIZE: usize = DECK_SIZE * NUMBER_OF_DECKS;
+const SHUFFLE_THRESHOLD: usize = DECK_SIZE / 2;
 const MIN_BET: f32 = 50.0;
 const MAX_BET: f32 = 500.0;
 const BET_INCREMENT: f32 = 50.0;
@@ -102,40 +103,6 @@ impl Game {
         self.state
     }
 
-    fn play(&mut self) {
-        self.state = State::MyTurn;
-
-        if self.deck.len() < DECK_SIZE / 2 {
-            self.deck.clear();
-            self.deck.append(&mut Card::generate_deck(NUMBER_OF_DECKS));
-            self.deck.shuffle(&mut self.rng);
-        }
-
-        self.profit -= self.bet;
-
-        self.my_hand.clear();
-        self.dealer_hand.clear();
-
-        self.my_hand.push(self.deck.pop().unwrap());
-        self.dealer_hand.push(self.deck.pop().unwrap());
-        self.my_hand.push(self.deck.pop().unwrap());
-        self.dealer_hand.push(self.deck.pop().unwrap());
-
-        self.dealer_hand[0].hide();
-
-        if Self::hand_value(&self.my_hand) == 21 {
-            self.calculate_result();
-        }
-    }
-
-    fn hit(&mut self) {
-        self.my_hand.push(self.deck.pop().unwrap());
-
-        if Self::hand_value(&self.my_hand) > 20 {
-            self.calculate_result();
-        }
-    }
-
     fn calculate_result(&mut self) {
         self.dealer_hand[0].show();
 
@@ -185,5 +152,39 @@ impl Game {
         }
 
         value
+    }
+
+    fn hit(&mut self) {
+        self.my_hand.push(self.deck.pop().unwrap());
+
+        if Self::hand_value(&self.my_hand) > 20 {
+            self.calculate_result();
+        }
+    }
+
+    fn play(&mut self) {
+        self.state = State::MyTurn;
+
+        if self.deck.len() < SHUFFLE_THRESHOLD {
+            self.deck.clear();
+            self.deck.append(&mut Card::generate_deck(NUMBER_OF_DECKS));
+            self.deck.shuffle(&mut self.rng);
+        }
+
+        self.profit -= self.bet;
+
+        self.my_hand.clear();
+        self.dealer_hand.clear();
+
+        self.my_hand.push(self.deck.pop().unwrap());
+        self.dealer_hand.push(self.deck.pop().unwrap());
+        self.my_hand.push(self.deck.pop().unwrap());
+        self.dealer_hand.push(self.deck.pop().unwrap());
+
+        self.dealer_hand[0].hide();
+
+        if Self::hand_value(&self.my_hand) == 21 {
+            self.calculate_result();
+        }
     }
 }

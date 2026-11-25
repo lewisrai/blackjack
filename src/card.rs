@@ -49,12 +49,12 @@ impl Card {
         self.hidden = true;
     }
 
-    pub fn show(&mut self) {
-        self.hidden = false;
-    }
-
     pub fn is_ace(&self) -> bool {
         self.rank == Rank::Ace
+    }
+
+    pub fn show(&mut self) {
+        self.hidden = false;
     }
 
     pub fn value(&self) -> i32 {
