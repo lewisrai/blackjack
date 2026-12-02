@@ -6,7 +6,7 @@ Single player blackjack running in the terminal.
 * first card to dealer is hidden until its the dealers turn
 * accounts for aces being worth both 1 and 11
 * allows changing bet size
-* simple ascii art for cards, game checks if terminal size is big enough, can fall back to the name of card
-* shows number of cards remainding in deck with bar
-* shows net profit with bar and colours (green for profit, red for loss)
+* simple ascii art for cards
+* shows number of cards remaining in deck with bar
+* shows net profit with custom coin pile widget and colours (green for profit, red for loss)
 * ratatui for TUI and inputs
